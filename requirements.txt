@@ -1,0 +1,9 @@
+pandas
+numpy
+streamlit
+plotly
+fastapi
+uvicorn
+google-generativeai
+python-dotenv
+openpyxl
