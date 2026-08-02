@@ -1,6 +1,13 @@
 # InsightAI: AI Sales Intelligence Platform
 
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_09_56" src="https://github.com/user-attachments/assets/5efe6dfd-aea2-450a-bafb-fdc74798409d" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_18_51" src="https://github.com/user-attachments/assets/9775c180-30af-4377-8850-9c9d72c7e065" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_18_39" src="https://github.com/user-attachments/assets/7f7aac6a-70b7-4927-aa9b-faf633a8b55a" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_56" src="https://github.com/user-attachments/assets/c1c5acbe-6aee-4c55-9c98-0fef08ea76d1" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_46" src="https://github.com/user-attachments/assets/af74b2dc-ea28-48a6-a85d-300c53c8cc24" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_36" src="https://github.com/user-attachments/assets/4993e018-ff9c-416e-a822-7b9549c5c4e9" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_26" src="https://github.com/user-attachments/assets/72a9240e-0b0a-446f-b11b-24d48ab0b4fa" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_09_56" src="https://github.com/user-attachments/assets/d5d48802-ecc2-4b31-b647-4c5e7d1b0df2" />
+
 
 > A production-minded sales intelligence application that combines business
 > analytics, Retrieval-Augmented Generation (RAG), Gemini, Apache Spark, FastAPI,
@@ -11,11 +18,7 @@ serves live KPIs and commercial analysis, produces a board-ready report, and
 lets leaders ask natural-language questions that are grounded in retrieved sales
 evidence and returned with citations.
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-Workspace-FF4B4B?logo=streamlit&logoColor=white)
-![Apache Spark](https://img.shields.io/badge/Apache_Spark-ETL-E25A1C?logo=apachespark&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-Grounded_AI-4285F4?logo=google&logoColor=white)
+
 
 ## Why InsightAI Is Different
 
