@@ -2,6 +2,9 @@
 
 <img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_16" src="https://github.com/user-attachments/assets/2ebcd83c-d9ad-404e-acf7-9dccd4587c64" />
 
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_16" src="https://github.com/user-attachments/assets/f0e85afc-5d3d-4ca2-8440-f77c45004aa5" />
+
+
 
 
 
