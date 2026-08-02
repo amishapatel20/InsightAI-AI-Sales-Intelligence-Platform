@@ -6,9 +6,9 @@
 
 <img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_39_27" src="https://github.com/user-attachments/assets/2d99b06e-763a-471a-8e28-f132a2388353" />
 
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_39_37" src="https://github.com/user-attachments/assets/a5a2df0a-b119-474e-a6d5-cd1544dc751b" />
-
 <img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_39_11" src="https://github.com/user-attachments/assets/e50f7593-6d3c-4d1a-b11a-866f5d94af77" />
+
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_39_37" src="https://github.com/user-attachments/assets/a5a2df0a-b119-474e-a6d5-cd1544dc751b" />
 
 
 
