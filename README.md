@@ -1,12 +1,10 @@
 # InsightAI: AI Sales Intelligence Platform
 
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_32_57" src="https://github.com/user-attachments/assets/7862d1e3-523b-47b2-911d-869dec764fad" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_37" src="https://github.com/user-attachments/assets/f8b3f743-2df3-4c28-9a69-dd8c4ac466de" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_23" src="https://github.com/user-attachments/assets/f3a1c573-1c93-45c5-b7f5-dba654e6bfe6" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_16" src="https://github.com/user-attachments/assets/2097d388-7bf9-4ba3-ab6a-b75be0205778" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_03" src="https://github.com/user-attachments/assets/7f4a30cd-fac6-428c-86d0-d9f586bae307" />
-
-
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_03" src="https://github.com/user-attachments/assets/2966084d-1ee0-4386-beee-705fb490c6aa" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_16" src="https://github.com/user-attachments/assets/42a9636a-dc81-4555-b081-712cf937f303" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_23" src="https://github.com/user-attachments/assets/28582d10-b0b5-45c6-9d7a-ec879f6df9f2" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_31_37" src="https://github.com/user-attachments/assets/a74c07f6-1b25-4288-a91f-3e8cb9d446a7" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_32_57" src="https://github.com/user-attachments/assets/ba381a03-eaee-4af0-810b-5fb703fe0c04" />
 
 
 
