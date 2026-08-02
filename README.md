@@ -1,11 +1,12 @@
 # InsightAI: AI Sales Intelligence Platform
 
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_18_39" src="https://github.com/user-attachments/assets/2de22550-db51-4050-aa52-5eb27c213fb0" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_56" src="https://github.com/user-attachments/assets/eda14275-7922-4651-a098-49e70f513c13" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_46" src="https://github.com/user-attachments/assets/efe33ba2-99bd-483a-91f5-dd857c93c02b" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_36" src="https://github.com/user-attachments/assets/515dbc68-91d4-4390-a4c9-e5fe2c646dfc" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_26" src="https://github.com/user-attachments/assets/c178fb4f-2a5a-4732-b84b-93740a2bd7ef" />
-<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_09_56" src="https://github.com/user-attachments/assets/b9837b30-f444-4a5a-b63b-40d2d013f588" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_18_39" src="https://github.com/user-attachments/assets/d9338b74-60d3-4c08-a71f-6858f6482ffd" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_56" src="https://github.com/user-attachments/assets/b0d83b32-ec62-4d56-9353-2f33b94341ea" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_46" src="https://github.com/user-attachments/assets/12407e38-b24d-478e-84de-a083125971d4" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_36" src="https://github.com/user-attachments/assets/70adb495-1ff9-4c9d-af2b-7b138a348531" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_10_26" src="https://github.com/user-attachments/assets/1b6f1078-6945-4703-b82a-facceb307dc8" />
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_18_51" src="https://github.com/user-attachments/assets/f69b0dda-3541-4cde-a5ed-b992ecf7ee89" />
+
 
 
 
