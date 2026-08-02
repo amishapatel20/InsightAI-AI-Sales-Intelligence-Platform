@@ -1,5 +1,7 @@
 # InsightAI: AI Sales Intelligence Platform
 
+<img width="1920" height="1020" alt="InsightAI - Google Chrome 02-08-2026 11_09_56" src="https://github.com/user-attachments/assets/5efe6dfd-aea2-450a-bafb-fdc74798409d" />
+
 > A production-minded sales intelligence application that combines business
 > analytics, Retrieval-Augmented Generation (RAG), Gemini, Apache Spark, FastAPI,
 > and a leadership-focused Streamlit workspace.
