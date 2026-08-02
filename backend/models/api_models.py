@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Any
 
 
@@ -9,7 +9,7 @@ class AIResponse(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=3, max_length=1_000)
     year: str = "All"
     region: str = "All"
     category: str = "All"
@@ -17,5 +17,5 @@ class ChatRequest(BaseModel):
 
 
 class ChartExplanationRequest(BaseModel):
-    chart_name: str
-    chart_data: list
+    chart_name: str = Field(min_length=3, max_length=200)
+    chart_data: list = Field(min_length=1, max_length=100)

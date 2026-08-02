@@ -32,13 +32,15 @@ def _request(endpoint, params=None):
 
         st.error("Request timed out.")
 
-    except requests.exceptions.HTTPError as e:
+    except requests.exceptions.HTTPError as error:
+        try:
+            detail = error.response.json().get("detail", str(error))
+        except ValueError:
+            detail = str(error)
+        st.error(detail)
 
-        st.error(f"HTTP Error : {e}")
-
-    except Exception as e:
-
-        st.error(str(e))
+    except requests.exceptions.RequestException as error:
+        st.error(f"Request failed: {error}")
 
     return None
 
@@ -189,3 +191,38 @@ def get_top_products(
 def refresh_cache():
 
     st.cache_data.clear()
+
+
+def ask_ai(question, year="All", region="All", category="All", segment="All"):
+    """Send a grounded business question to the AI copilot."""
+    try:
+        response = requests.post(
+            f"{BASE_URL}/ai/chat",
+            json={
+                "question": question,
+                "year": year,
+                "region": region,
+                "category": category,
+                "segment": segment,
+            },
+            timeout=45,
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.ConnectionError:
+        st.error("Backend server is not running.")
+    except requests.exceptions.Timeout:
+        st.error("The AI request timed out.")
+    except requests.exceptions.HTTPError as error:
+        detail = error.response.json().get("detail", str(error))
+        st.error(detail)
+    except requests.exceptions.RequestException as error:
+        st.error(f"AI request failed: {error}")
+    return None
+
+
+def get_ai_report(year="All", region="All", category="All", segment="All"):
+    return _request(
+        "/ai/report",
+        {"year": year, "region": region, "category": category, "segment": segment},
+    )

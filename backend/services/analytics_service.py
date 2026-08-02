@@ -36,7 +36,11 @@ class AnalyticsService:
         df = self.original_df.copy()
 
         if year != "All":
-            df = df[df["Year"] == int(year)]
+            try:
+                selected_year = int(year)
+            except ValueError as error:
+                raise ValueError("year must be 'All' or a four-digit year.") from error
+            df = df[df["Year"] == selected_year]
 
         if region != "All":
             df = df[df["Region"] == region]

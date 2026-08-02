@@ -154,9 +154,14 @@ User Question
 
 {question}
 
-Answer professionally.
+Answer professionally using only the retrieved evidence and business context.
 
-Support every recommendation with reasoning.
+When making factual claims, cite the relevant source ID in square brackets.
+
+For a question about which region needs attention, use the lowest sales region
+explicitly named in [region-comparison] when that source is available. Explain
+that this is a sales-based priority, not a conclusion about targets,
+profitability, or growth, unless those metrics are present in the evidence.
 
 If information is insufficient,
 state that clearly instead of making assumptions.

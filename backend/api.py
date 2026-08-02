@@ -1,316 +1,170 @@
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 
+from backend.config import CORS_ORIGINS, DATASET_PATH, GEMINI_API_KEY
 from backend.data_loader import DataLoader
-from backend.services.analytics_service import AnalyticsService
+from backend.models.api_models import ChartExplanationRequest, ChatRequest
 from backend.services.ai_service import AIService
+from backend.services.analytics_service import AnalyticsService
 
-# =====================================================
-# FASTAPI APP
-# =====================================================
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if not DATASET_PATH.is_file():
+        raise RuntimeError(f"Sales dataset was not found: {DATASET_PATH}")
+
+    loader = DataLoader(DATASET_PATH)
+    loader.load_data()
+    loader.preprocess_data()
+    dataframe = loader.get_dataframe()
+
+    app.state.analytics_service = AnalyticsService(dataframe)
+    app.state.ai_service = AIService(dataframe)
+    app.state.record_count = len(dataframe)
+    yield
+
 
 app = FastAPI(
     title="InsightAI API",
-    description="AI Sales Intelligence Platform",
-    version="2.0.0",
+    description="Grounded AI sales intelligence APIs.",
+    version="2.1.0",
+    lifespan=lifespan,
 )
-
-# =====================================================
-# CORS
-# =====================================================
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],      # Change in production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
-# =====================================================
-# LOAD DATASET
-# =====================================================
 
-loader = DataLoader("data/train.csv")
-loader.load_data()
-loader.preprocess_data()
-
-df = loader.get_dataframe()
-
-analytics_service = AnalyticsService(df)
-ai_service = AIService(df)
-
-# =====================================================
-# REQUEST MODELS
-# =====================================================
-
-class ChatRequest(BaseModel):
-    question: str
-    year: str = "All"
-    region: str = "All"
-    category: str = "All"
-    segment: str = "All"
+@app.exception_handler(ValueError)
+async def invalid_request_error(_: Request, error: ValueError):
+    return JSONResponse(status_code=400, content={"detail": str(error)})
 
 
-class ChartExplanationRequest(BaseModel):
-    chart_name: str
-    chart_data: list
+def analytics_service(request: Request) -> AnalyticsService:
+    return request.app.state.analytics_service
 
 
-# =====================================================
-# HOME
-# =====================================================
+def ai_service(request: Request) -> AIService:
+    return request.app.state.ai_service
+
+
+def raise_ai_error(error: RuntimeError | ValueError) -> None:
+    raise HTTPException(
+        status_code=503,
+        detail="The AI provider is unavailable. Configure GEMINI_API_KEY and try again.",
+    ) from error
+
 
 @app.get("/")
 def home():
+    return {"message": "InsightAI API is running.", "version": app.version}
+
+
+@app.get("/health")
+def health(request: Request):
     return {
-        "message": "InsightAI Backend Running 🚀"
+        "status": "healthy",
+        "dataset_records": request.app.state.record_count,
+        "ai_provider_configured": bool(GEMINI_API_KEY),
     }
 
 
-# =====================================================
-# FILTER OPTIONS
-# =====================================================
-
 @app.get("/years")
-def years():
-    return analytics_service.get_years()
+def years(request: Request):
+    return analytics_service(request).get_years()
 
 
 @app.get("/regions")
-def regions():
-    return analytics_service.get_regions()
+def regions(request: Request):
+    return analytics_service(request).get_regions()
 
 
 @app.get("/categories")
-def categories():
-    return analytics_service.get_categories()
+def categories(request: Request):
+    return analytics_service(request).get_categories()
 
 
 @app.get("/segments")
-def segments():
-    return analytics_service.get_segments()
+def segments(request: Request):
+    return analytics_service(request).get_segments()
 
-
-# =====================================================
-# KPI SUMMARY
-# =====================================================
 
 @app.get("/summary")
-def summary(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-    return analytics_service.get_summary(
-        year,
-        region,
-        category,
-        segment,
-    )
+def summary(request: Request, year: str = "All", region: str = "All",
+            category: str = "All", segment: str = "All"):
+    return analytics_service(request).get_summary(year, region, category, segment)
 
-
-# =====================================================
-# MONTHLY SALES
-# =====================================================
 
 @app.get("/monthly-sales")
-def monthly_sales(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-    return analytics_service.get_monthly_sales(
-        year,
-        region,
-        category,
-        segment,
-    )
+def monthly_sales(request: Request, year: str = "All", region: str = "All",
+                  category: str = "All", segment: str = "All"):
+    return analytics_service(request).get_monthly_sales(year, region, category, segment)
 
-
-# =====================================================
-# REGION SALES
-# =====================================================
 
 @app.get("/region-sales")
-def region_sales(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-    return analytics_service.get_region_sales(
-        year,
-        region,
-        category,
-        segment,
-    )
+def region_sales(request: Request, year: str = "All", region: str = "All",
+                 category: str = "All", segment: str = "All"):
+    return analytics_service(request).get_region_sales(year, region, category, segment)
 
-
-# =====================================================
-# CATEGORY SALES
-# =====================================================
 
 @app.get("/category-sales")
-def category_sales(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-    return analytics_service.get_category_sales(
-        year,
-        region,
-        category,
-        segment,
-    )
+def category_sales(request: Request, year: str = "All", region: str = "All",
+                   category: str = "All", segment: str = "All"):
+    return analytics_service(request).get_category_sales(year, region, category, segment)
 
-
-# =====================================================
-# TOP PRODUCTS
-# =====================================================
 
 @app.get("/top-products")
-def top_products(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-    return analytics_service.get_top_products(
-        year,
-        region,
-        category,
-        segment,
-    )
+def top_products(request: Request, year: str = "All", region: str = "All",
+                 category: str = "All", segment: str = "All"):
+    return analytics_service(request).get_top_products(year, region, category, segment)
 
-
-# =====================================================
-# AI DASHBOARD SUMMARY
-# =====================================================
-
-@app.get("/ai/dashboard-summary")
-def dashboard_summary(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-    try:
-
-        summary = ai_service.get_dashboard_summary(
-            year,
-            region,
-            category,
-            segment,
-        )
-
-        return {
-            "success": True,
-            "message": "Dashboard summary generated successfully.",
-            "data": summary,
-        }
-
-    except Exception as e:
-
-        raise HTTPException(
-            status_code=500,
-            detail=str(e),
-        )
-
-
-# =====================================================
-# AI CHAT
-# =====================================================
 
 @app.post("/ai/chat")
-def ai_chat(request: ChatRequest):
-
+def ai_chat(request: Request, payload: ChatRequest):
     try:
-
-        answer = ai_service.ask_question(
-            question=request.question,
-            year=request.year,
-            region=request.region,
-            category=request.category,
-            segment=request.segment,
+        answer, sources = ai_service(request).ask_question_with_sources(
+            question=payload.question,
+            year=payload.year,
+            region=payload.region,
+            category=payload.category,
+            segment=payload.segment,
         )
+    except (RuntimeError, ValueError) as error:
+        raise_ai_error(error)
 
-        return {
-            "success": True,
-            "message": "AI response generated successfully.",
-            "data": answer,
-        }
+    return {
+        "success": True,
+        "message": "Grounded AI response generated.",
+        "data": answer,
+        "sources": sources,
+    }
 
-    except Exception as e:
-
-        raise HTTPException(
-            status_code=500,
-            detail=str(e),
-        )
-
-
-# =====================================================
-# AI CHART EXPLANATION
-# =====================================================
 
 @app.post("/ai/explain-chart")
-def explain_chart(request: ChartExplanationRequest):
-
+def explain_chart(request: Request, payload: ChartExplanationRequest):
     try:
-
-        explanation = ai_service.explain_chart(
-            request.chart_name,
-            request.chart_data,
+        explanation = ai_service(request).explain_chart(
+            payload.chart_name,
+            payload.chart_data,
         )
+    except (RuntimeError, ValueError) as error:
+        raise_ai_error(error)
+    return {"success": True, "message": "Chart explanation generated.", "data": explanation}
 
-        return {
-            "success": True,
-            "message": "Chart explanation generated successfully.",
-            "data": explanation,
-        }
-
-    except Exception as e:
-
-        raise HTTPException(
-            status_code=500,
-            detail=str(e),
-        )
-
-
-# =====================================================
-# AI EXECUTIVE REPORT
-# =====================================================
 
 @app.get("/ai/report")
-def executive_report(
-    year: str = "All",
-    region: str = "All",
-    category: str = "All",
-    segment: str = "All",
-):
-
+def executive_report(request: Request, year: str = "All", region: str = "All",
+                     category: str = "All", segment: str = "All"):
     try:
-
-        report = ai_service.generate_report(
-            year,
-            region,
-            category,
-            segment,
-        )
-
-        return {
-            "success": True,
-            "message": "Executive report generated successfully.",
-            "data": report,
-        }
-
-    except Exception as e:
-
-        raise HTTPException(
-            status_code=500,
-            detail=str(e),
-        )
+        report = ai_service(request).generate_report(year, region, category, segment)
+    except (RuntimeError, ValueError) as error:
+        raise_ai_error(error)
+    return {"success": True, "message": "Executive report generated.", "data": report}

@@ -4,6 +4,7 @@ streamlit
 plotly
 fastapi
 uvicorn
-google-generativeai
+google-genai
 python-dotenv
 openpyxl
+pyspark>=3.5,<4

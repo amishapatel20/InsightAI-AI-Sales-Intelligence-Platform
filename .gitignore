@@ -1,5 +1,6 @@
 # Virtual Environment
 venv/
+.venv/
 
 # Environment Variables
 .env
@@ -16,3 +17,6 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated Spark lakehouse
+data/lakehouse/

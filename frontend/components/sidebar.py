@@ -22,16 +22,16 @@ def render_sidebar():
             unsafe_allow_html=True
         )
 
-        st.markdown("---")
+        st.markdown('<p class="sidebar-label">LEADERSHIP</p>', unsafe_allow_html=True)
 
         if "page" not in st.session_state:
             st.session_state.page = "Dashboard"
 
         pages = {
-            "🏠 Dashboard": "Dashboard",
-            "📊 Analytics": "Analytics",
-            "🤖 AI Copilot": "AI",
-            "📄 Reports": "Reports",
+            "⌂  Executive Overview": "Dashboard",
+            "↗  Commercial Performance": "Analytics",
+            "✦  AI Strategy Studio": "AI",
+            "▣  Board Reporting": "Reports",
         }
 
         for label, value in pages.items():
@@ -43,10 +43,7 @@ def render_sidebar():
             ):
                 st.session_state.page = value
 
-        st.markdown("<br>", unsafe_allow_html=True)
-
         st.markdown("---")
-
-        st.caption("InsightAI v2.0")
-
-        st.caption("Powered by FastAPI + Plotly")
+        st.markdown('<p class="sidebar-label">PLATFORM</p>', unsafe_allow_html=True)
+        st.caption("InsightAI Command Center")
+        st.caption("Live sales intelligence")

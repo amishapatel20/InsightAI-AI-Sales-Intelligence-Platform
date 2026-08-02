@@ -9,7 +9,13 @@ class AIEngine:
     """
 
     def __init__(self):
-        self.client = GeminiClient()
+        self.client = None
+
+    def _client(self):
+        """Delay API-key validation until an AI operation is requested."""
+        if self.client is None:
+            self.client = GeminiClient()
+        return self.client
 
     # =====================================================
     # DASHBOARD SUMMARY
@@ -37,7 +43,7 @@ class AIEngine:
             top_product=top_product,
         )
 
-        return self.client.generate(prompt)
+        return self._client().generate(prompt)
 
     # =====================================================
     # BUSINESS CHAT
@@ -57,7 +63,7 @@ class AIEngine:
             business_context=business_context,
         )
 
-        return self.client.generate(prompt)
+        return self._client().generate(prompt)
 
     # =====================================================
     # CHART EXPLANATION
@@ -77,7 +83,7 @@ class AIEngine:
             chart_data=chart_data,
         )
 
-        return self.client.generate(prompt)
+        return self._client().generate(prompt)
 
     # =====================================================
     # EXECUTIVE REPORT
@@ -95,4 +101,4 @@ class AIEngine:
             business_context=business_context,
         )
 
-        return self.client.generate(prompt)
+        return self._client().generate(prompt)

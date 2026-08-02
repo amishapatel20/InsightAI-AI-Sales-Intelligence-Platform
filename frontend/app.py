@@ -20,9 +20,6 @@ BASE_DIR = Path(__file__).parent
 CSS_FILE = BASE_DIR / "assets" / "style.css"
 
 if CSS_FILE.exists():
-    
-    st.success(f"✅ CSS Loaded: {CSS_FILE}")
-
     st.markdown(
         f"<style>{CSS_FILE.read_text(encoding='utf-8')}</style>",
         unsafe_allow_html=True,

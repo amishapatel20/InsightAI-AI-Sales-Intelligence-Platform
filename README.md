@@ -1,394 +1,494 @@
-# 🚀 InsightAI – AI Sales Intelligence Platform
+# InsightAI: AI Sales Intelligence Platform
 
-> An AI-powered Sales Intelligence Platform that combines Business Intelligence, Data Analytics, Machine Learning, and Large Language Models (LLMs) to transform raw sales data into actionable business insights.
+> A production-minded sales intelligence application that combines business
+> analytics, Retrieval-Augmented Generation (RAG), Gemini, Apache Spark, FastAPI,
+> and a leadership-focused Streamlit workspace.
 
-![Python](https://img.shields.io/badge/Python-3.11+-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
-![Gemini](https://img.shields.io/badge/Google-Gemini-orange)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
+InsightAI turns a sales dataset into an organization-ready decision system. It
+serves live KPIs and commercial analysis, produces a board-ready report, and
+lets leaders ask natural-language questions that are grounded in retrieved sales
+evidence and returned with citations.
 
----
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Workspace-FF4B4B?logo=streamlit&logoColor=white)
+![Apache Spark](https://img.shields.io/badge/Apache_Spark-ETL-E25A1C?logo=apachespark&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-Grounded_AI-4285F4?logo=google&logoColor=white)
 
-# 📌 Overview
+## Why InsightAI Is Different
 
-Modern businesses generate enormous amounts of sales data every day. However, transforming this data into meaningful business insights often requires technical expertise and manual analysis.
+Many dashboard projects stop at charts, and many AI chatbot projects send
+ungrounded questions directly to an LLM. InsightAI combines both disciplines:
 
-**InsightAI** bridges this gap by combining traditional analytics with Artificial Intelligence to provide:
+1. **Grounded business AI**: before Gemini receives a question, the RAG layer
+   retrieves ranked sales facts about regions, categories, segments, and
+   products. The API returns those sources with the answer.
+2. **Two execution scales**: pandas powers interactive local APIs while Apache
+   Spark provides a bronze/silver/gold data-engineering pipeline for larger
+   workloads.
+3. **Organization-level workspaces**: the frontend is intentionally separated
+   into Executive Overview, Commercial Performance, AI Strategy Studio, and
+   Board Reporting rather than one overloaded dashboard.
+4. **Operational API design**: configurable CORS, dataset validation at
+   startup, health checks, input validation, and explicit AI-provider errors
+   make the backend easier to operate than a notebook-only prototype.
+5. **Evidence and exports**: reports and product data are downloadable; AI
+   answers expose the retrieved evidence that informed them.
 
-- Interactive Sales Dashboards
-- Business KPI Monitoring
-- AI-generated Executive Summaries
-- Natural Language Business Intelligence
-- Automated Sales Reports
-- Intelligent Data Exploration
+## Product Workspaces
 
-The goal is to enable business users to ask questions in plain English and instantly receive data-driven insights.
+| Workspace | Audience | Purpose |
+|---|---|---|
+| **Executive Overview** | Executives and sales leaders | Commercial health, KPI cards, growth signals, market risk, performance pulse, and leadership briefing. |
+| **Commercial Performance** | Revenue operations and analysts | Revenue trends, regional contribution, category mix, product ranking, and CSV export. |
+| **AI Strategy Studio** | Strategy and sales teams | Grounded natural-language business questions using active filters and cited sales evidence. |
+| **Board Reporting** | Leadership and governance teams | Downloadable factual decision brief plus an optional Gemini board narrative. |
 
----
+All workspaces share the same Year, Region, Category, and Segment filters, so
+charts, reports, and AI responses use the same business scope.
 
-# 🎯 Problem Statement
+## Architecture
 
-Organizations face several challenges:
-
-- Difficulty identifying sales trends
-- Manual report generation
-- Lack of real-time decision support
-- Complex SQL or BI tools required
-- Time-consuming business analysis
-
-InsightAI addresses these challenges through AI-powered analytics and conversational business intelligence.
-
----
-
-# ✨ Features
-
-## 📊 Sales Analytics
-
-- KPI Dashboard
-- Total Revenue
-- Profit Analysis
-- Sales Trends
-- Monthly Sales Performance
-- Regional Sales Analysis
-- Category-wise Analysis
-- Top Performing Products
-- Interactive Visualizations
-
----
-
-## 🤖 AI Business Intelligence
-
-- Executive Sales Summary
-- AI Chat Assistant
-- Chart Explanation
-- Business Insight Generation
-- Natural Language Queries
-- Automated Report Generation
-
----
-
-## 📈 REST APIs
-
-FastAPI-powered backend exposing analytics APIs including:
-
-```
-/summary
-/monthly-sales
-/region-sales
-/category-sales
-/top-products
-
-/ai/dashboard-summary
-/ai/chat
-/ai/explain-chart
-/ai/report
+```text
+                         data/train.csv
+                               |
+                        DataLoader (pandas)
+                               |
+              +----------------+----------------+
+              |                                 |
+   FastAPI analytics services              Spark ETL job
+              |                                 |
+              v                                 v
+      SalesAnalytics + APIs         bronze -> silver -> gold Parquet
+              |
+              +-------------------------+
+              |                         |
+              v                         v
+     Streamlit organization UI       SalesKnowledgeBase (RAG)
+                                        |
+                                        v
+                               Gemini via google-genai
+                                        |
+                                        v
+                              cited AI answer / report
 ```
 
----
+### Request Flow
 
-# 🏗️ Project Architecture
+1. A user chooses an organizational filter scope in Streamlit.
+2. `frontend/services/api_client.py` calls the FastAPI endpoint.
+3. `backend/api.py` delegates to `AnalyticsService` for filtered results.
+4. For AI chat, `AIService` builds a `SalesKnowledgeBase` over the filtered
+   dataset, retrieves top evidence, then supplies evidence plus business context
+   to Gemini.
+5. FastAPI returns the answer and its `sources`; the UI presents both.
 
-```
-InsightAI
-│
-├── backend
-│   ├── analytics
-│   ├── services
-│   ├── llm
-│   ├── api.py
-│   ├── config.py
-│   └── models
-│
-├── frontend
-│   ├── dashboard.py
-│   ├── pages
-│   ├── services
-│   └── components
-│
-├── data
-│
-├── requirements.txt
-│
-└── README.md
-```
+## Technology Stack
 
----
+| Area | Technology | Why It Is Used |
+|---|---|---|
+| Language | Python | One ecosystem for analytics, APIs, AI, and data engineering. |
+| Interactive analytics | pandas and NumPy | Fast in-memory transformations for dashboard-sized data. |
+| API | FastAPI and Uvicorn | Typed endpoints, OpenAPI documentation, lifecycle management, and efficient local serving. |
+| UI | Streamlit | Fast delivery of a business-facing decision workspace. |
+| Visualizations | Plotly | Interactive executive charts, tooltips, and export controls. |
+| Generative AI | Google `google-genai` SDK | Supported Gemini client for answers and executive narratives. |
+| RAG | Custom deterministic TF-IDF-style scorer | Transparent, dependency-light retrieval with source IDs and scores. |
+| Data engineering | Apache Spark and Parquet | Scalable bronze/silver/gold processing and portable analytical data products. |
+| Configuration | python-dotenv | Keeps keys and deployment-specific settings outside source control. |
+| Testing | pandas-based retrieval tests | Validates evidence ranking and input rejection. |
 
-# ⚙️ Technology Stack
+## Repository Map
 
-## Backend
+The table below explains every tracked source, configuration, data, asset, and
+test file. Empty placeholder modules are listed honestly; they reserve
+extension points but do not currently contain runtime logic.
 
-- Python
-- FastAPI
-- Pandas
-- NumPy
-- Plotly
-- Pydantic
-
-## AI
-
-- Google Gemini
-- Prompt Engineering
-- LLM-based Business Analytics
-
-## Frontend
-
-- Streamlit
-
-## Data Processing
-
-- Pandas
-- NumPy
-
----
-
-# 📊 Analytics Implemented
-
-### Business KPIs
-
-- Revenue
-- Profit
-- Orders
-- Customers
-
-### Sales Analysis
-
-- Monthly Sales Trend
-- Regional Performance
-- Product Categories
-- Best Selling Products
-
-### Visualizations
-
-- Line Charts
-- Bar Charts
-- KPI Cards
-
----
-
-# 🤖 AI Modules
-
-The project includes a modular AI architecture consisting of:
-
-```
-AI Engine
-│
-├── Prompt Builder
-├── Gemini Client
-├── AI Service
-└── Analytics Service
+```text
+InsightAI-AI-Sales-Intelligence-Platform/
+├── backend/                 # API, analytics, RAG, Gemini, and Spark logic
+├── data/                    # Source sales data
+├── frontend/                # Streamlit organization workspaces
+├── tests/                   # Automated checks
+├── README.md                # This guide
+├── requirements.txt         # Python runtime dependencies
+├── setup_project.py         # Original project scaffold utility
+└── test.py                  # Command-line analytics demonstration
 ```
 
-The AI module is designed to:
+### Root Files
 
-- Explain dashboard metrics
-- Answer business questions
-- Generate executive summaries
-- Create business reports
+| File | Purpose | Connects To |
+|---|---|---|
+| `.gitignore` | Excludes virtual environments, `.env`, generated Spark lakehouse data, caches, and IDE files. | Protects secrets and generated artifacts from Git. |
+| `README.md` | GitHub documentation, architecture guide, setup manual, and file map. | Describes the complete project. |
+| `requirements.txt` | Declares pandas, Streamlit, FastAPI, Gemini, Spark, and related dependencies. | Installed into `.venv` with pip. |
+| `setup_project.py` | Creates the initial project folder and empty-file layout. | Historical scaffolding helper; not required to run the current app. |
+| `test.py` | Loads the dataset and prints KPI, ranking, trend, and Pareto analytics in a terminal. | Uses `DataLoader` and `SalesAnalytics`. |
 
----
+### `backend/`: Application and Intelligence Layer
 
-# 📁 API Design
+| File | Purpose | Connects To |
+|---|---|---|
+| `backend/__init__.py` | Marks `backend` as an importable Python package. | Enables imports such as `backend.api`. |
+| `backend/config.py` | Loads `.env`, resolves project/data paths, reads Gemini settings, and parses allowed CORS origins. | Used by `api.py` and `llm/gemini_client.py`. |
+| `backend/data_loader.py` | Loads CSV data, parses dates, fills postal codes, drops duplicates, and derives Year/Month/Quarter features. | Called by FastAPI startup and `test.py`. |
+| `backend/analytics.py` | `SalesAnalytics` domain class for KPI, geography, category, product, trend, profitability, and Pareto calculations. | Used by analytics and AI services. |
+| `backend/ai_engine.py` | Thin orchestration layer that creates prompts and invokes Gemini lazily. | Connects `AIService`, `PromptBuilder`, and `GeminiClient`. |
+| `backend/api.py` | FastAPI application, lifespan dataset loading, CORS, health endpoint, validation/error handling, analytics routes, and AI routes. | Entry point for Uvicorn and all frontend API calls. |
+| `backend/utils.py` | Reserved utility module; currently empty. | Extension point for shared backend helpers. |
+| `backend/exceptions.py` | Reserved exception module; currently empty. | Extension point for domain-specific exception types. |
 
-Example APIs:
+#### `backend/llm/`
 
-## Analytics
+| File | Purpose | Connects To |
+|---|---|---|
+| `backend/llm/gemini_client.py` | Supported `google-genai` client; submits generation requests to `gemini-flash-latest` by default. | Used lazily by `AIEngine`; reads `config.py`. |
+| `backend/llm/prompt_builder.py` | Creates structured prompts for dashboard summaries, cited business questions, chart explanations, and executive reports. | Used by `AIEngine`; receives analytics/RAG context. |
 
+#### `backend/models/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `backend/models/api_models.py` | Pydantic request/response models, including validated chat and chart-explanation payloads. | Used by FastAPI routes. |
+| `backend/models/forecast_model.pkl` | Reserved serialized forecasting-model artifact. | Not wired into current endpoints; future forecasting extension point. |
+
+#### `backend/services/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `backend/services/analytics_service.py` | Applies active filters, exposes dashboard-ready aggregates, validates year input, and returns filter options. | Wraps `SalesAnalytics`; called by API and AI service. |
+| `backend/services/ai_service.py` | Builds filtered business context, invokes RAG, Gemini chat, chart explanation, and report generation. | Uses `AnalyticsService`, `SalesKnowledgeBase`, and `AIEngine`. |
+| `backend/services/forecasting_service.py` | Reserved forecasting service module; currently empty. | Intended to load/use `forecast_model.pkl`. |
+| `backend/services/report_service.py` | Reserved report service module; currently empty. | The current report flow is implemented through `AIService` and the frontend. |
+
+#### `backend/rag/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `backend/rag/__init__.py` | Marks the RAG folder as a Python package. | Enables RAG imports. |
+| `backend/rag/retriever.py` | Builds concise sales documents, scores them against a question, and returns ranked `RetrievedDocument` sources. | Called by `AIService.ask_question_with_sources`. |
+
+The retriever creates evidence for:
+
+- filtered sales overview;
+- top regions;
+- top categories;
+- customer segments; and
+- top products.
+
+It uses tokenization, term frequency, inverse document frequency, and document
+length normalization. This keeps retrieval deterministic and explainable without
+requiring a separate vector database for the included dataset.
+
+#### `backend/spark/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `backend/spark/__init__.py` | Marks Spark jobs as an importable package. | Enables `python -m backend.spark.sales_pipeline`. |
+| `backend/spark/sales_pipeline.py` | Spark medallion ETL job: CSV ingestion, cleaning, Parquet persistence, and analytical gold aggregates. | Reads `data/train.csv`; writes `data/lakehouse/`. |
+
+### `frontend/`: Organization Workspaces
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `frontend/__init__.py` | Marks frontend as a package. | Package support. |
+| `frontend/app.py` | Streamlit entry point; loads CSS, renders navigation, and routes to each workspace. | Imports sidebar, navbar, and all views. |
+
+#### `frontend/assets/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `frontend/assets/logo.png` | Logo asset available for branding extensions. | Not currently rendered by the shell. |
+| `frontend/assets/style.css` | Dark executive visual system, KPI cards, leadership hero, workspace elements, and chat input styling. | Loaded by `frontend/app.py`. |
+
+#### `frontend/components/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `frontend/components/__init__.py` | Marks the component directory as a package. | Package support. |
+| `frontend/components/cards.py` | Safe HTML-based executive hero, KPI cards, insight cards, number formatting, and section headers. | Used by dashboard, analytics, reports, and AI pages. |
+| `frontend/components/charts.py` | Shared Plotly theme and chart constructors for line, area, bar, horizontal bar, donut, pie, scatter, and empty charts. | Used by dashboard and analytics workspaces. |
+| `frontend/components/filters.py` | Shared filter UI and persistent filter state; uses versioned widget keys for safe reset behavior. | Used by every workspace; calls API client metadata endpoints. |
+| `frontend/components/sidebar.py` | Organization-level navigation shell. | Sets the `page` value consumed by `app.py`. |
+| `frontend/components/navbar.py` | Date-aware workspace header. | Rendered by `app.py`. |
+| `frontend/components/tables.py` | Reusable top-products dataframe helper. | Available for future table reuse. |
+| `frontend/components/ai_chat.py` | Reserved AI chat component module; currently empty. | The active chat UI is in `views/ai_chat.py`. |
+| `frontend/components/decision_cards.py` | Reserved decision-card component module; currently empty. | Future reusable decision-card extension point. |
+| `frontend/components/footer.py` | Reserved footer component module; currently empty. | Footer is currently not separately rendered. |
+| `frontend/components/quick_actions.py` | Reserved quick-actions component module; currently empty. | Future command/action extension point. |
+| `frontend/components/report_card.py` | Reserved report-card component module; currently empty. | Future report presentation extension point. |
+
+#### `frontend/services/` and `frontend/utils/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `frontend/services/__init__.py` | Marks frontend services as a package. | Package support. |
+| `frontend/services/api_client.py` | Central HTTP client for filters, analytics data, AI chat, reports, cache refresh, and user-facing API errors. | Calls FastAPI at `http://127.0.0.1:8000`. |
+| `frontend/utils/formatter.py` | Reserved formatter utility module; currently empty. | Formatting is currently handled in `components/cards.py`. |
+
+#### `frontend/views/`
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `frontend/views/dashboard.py` | **Executive Overview**: leadership KPIs, decision signals, charts, priority products, and briefing. | Uses cards, charts, filters, and analytics API calls. |
+| `frontend/views/analytics.py` | **Commercial Performance**: revenue dynamics, regional/category analysis, product table, and CSV export. | Uses charts, filters, and analytics API calls. |
+| `frontend/views/ai_chat.py` | **AI Strategy Studio**: persistent grounded chat, shared filters, source display, and clear conversation control. | Calls `ask_ai`; displays RAG sources. |
+| `frontend/views/reports.py` | **Board Reporting**: local factual executive report, Markdown downloads, and optional Gemini narrative. | Uses filters, analytics APIs, and `/ai/report`. |
+
+### Data and Tests
+
+| File | Purpose | Connects To |
+|---|---|---|
+| `data/train.csv` | Superstore-style sales dataset used by the dashboard, API, RAG layer, terminal script, and Spark ingestion. | Loaded by `DataLoader` and Spark. |
+| `tests/__init__.py` | Marks the test folder as a package. | Test package support. |
+| `tests/test_data_loader.py` | Placeholder test module. | Intended for `DataLoader` tests. |
+| `tests/test_analytics.py` | Placeholder test module. | Intended for `SalesAnalytics` tests. |
+| `tests/test_retriever.py` | Tests product evidence ranking and empty-question validation for the RAG retriever. | Validates `SalesKnowledgeBase`. |
+
+### Generated Local Artifacts
+
+These are deliberately ignored by Git:
+
+| Path | How It Is Created | Purpose |
+|---|---|---|
+| `.venv/` | `python -m venv .venv` | Isolated local Python environment. |
+| `.env` | Created locally from the environment template below. | Holds Gemini credentials and deployment settings. |
+| `data/lakehouse/bronze/` | Spark pipeline | Raw Parquet ingestion layer. |
+| `data/lakehouse/silver/` | Spark pipeline | Cleaned, deduplicated data partitioned by year. |
+| `data/lakehouse/gold/` | Spark pipeline | Reusable monthly, regional, and product aggregates. |
+
+## Data Engineering: Bronze, Silver, Gold
+
+Run the Spark pipeline:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.spark.sales_pipeline `
+  --input data\train.csv `
+  --output data\lakehouse
 ```
-GET /summary
 
-GET /monthly-sales
+| Layer | Output | Contents |
+|---|---|---|
+| Bronze | `bronze/sales` | Original CSV schema persisted to Parquet. |
+| Silver | `silver/sales/Year=...` | Parsed dates, numeric sales, deduplication, non-null postal codes, and date dimensions. |
+| Gold | `gold/monthly_sales` | Monthly sales and order metrics. |
+| Gold | `gold/region_sales` | Regional sales, orders, and customers. |
+| Gold | `gold/product_sales` | Product/category sales and order metrics. |
 
-GET /region-sales
+### Windows Spark Prerequisites
 
-GET /category-sales
+For local Windows Parquet writes, configure:
 
-GET /top-products
+- Java 17 (`JAVA_HOME`);
+- Hadoop helper directory (`HADOOP_HOME`) containing `bin/winutils.exe` and
+  `bin/hadoop.dll`.
+
+The current local setup uses these paths:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.20.8-hotspot"
+$env:HADOOP_HOME = "C:\hadoop"
+$env:PATH = "$env:JAVA_HOME\bin;$env:HADOOP_HOME\bin;$env:PATH"
 ```
 
-## AI
+## RAG Design
 
-```
-POST /ai/chat
+The RAG flow is intentionally auditable:
 
-POST /ai/dashboard-summary
-
-POST /ai/explain-chart
-
-POST /ai/report
-```
-
----
-
-# 🚀 Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/amishapatel20/InsightAI-AI-Sales-Intelligence-Platform.git
-```
-
-Move into project
-
-```bash
-cd InsightAI-AI-Sales-Intelligence-Platform
+```text
+Question + active filters
+          |
+          v
+Filtered dataframe
+          |
+          v
+SalesKnowledgeBase documents
+  (overview, region, category, segment, product)
+          |
+          v
+Deterministic relevance scoring
+          |
+          v
+Top 5 evidence sources
+          |
+          +--> returned to the user
+          |
+          v
+Gemini prompt with evidence and citation instruction
 ```
 
-Create virtual environment
+Example API response shape:
 
-```bash
-python -m venv venv
+```json
+{
+  "success": true,
+  "message": "Grounded AI response generated.",
+  "data": "West is the leading region ... [region-West]",
+  "sources": [
+    {
+      "id": "region-West",
+      "title": "Region: West",
+      "content": "Region 'West' generated $710,219.68 in sales.",
+      "score": 1.2345
+    }
+  ]
+}
 ```
 
-Activate environment
+## API Reference
 
-Windows
+Start the API:
 
-```bash
-venv\Scripts\activate
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.api:app --host 127.0.0.1 --port 8000
 ```
 
-Install dependencies
+Open interactive documentation at http://127.0.0.1:8000/docs.
 
-```bash
-pip install -r requirements.txt
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/` | API identity and version. |
+| `GET` | `/health` | Health status, loaded record count, and Gemini configuration status. |
+| `GET` | `/years` | Available Year filter values. |
+| `GET` | `/regions` | Available Region filter values. |
+| `GET` | `/categories` | Available Category filter values. |
+| `GET` | `/segments` | Available Segment filter values. |
+| `GET` | `/summary` | KPI summary for active filters. |
+| `GET` | `/monthly-sales` | Monthly sales records for active filters. |
+| `GET` | `/region-sales` | Regional sales records for active filters. |
+| `GET` | `/category-sales` | Category sales records for active filters. |
+| `GET` | `/top-products` | Top product sales records for active filters. |
+| `POST` | `/ai/chat` | Grounded Gemini answer plus ranked RAG sources. |
+| `POST` | `/ai/explain-chart` | Gemini chart explanation. |
+| `GET` | `/ai/report` | Gemini executive report for active filters. |
+
+Analytics routes accept these query parameters:
+
+```text
+year=All|2015|2016|2017|2018
+region=All|Central|East|South|West
+category=All|Furniture|Office Supplies|Technology
+segment=All|Consumer|Corporate|Home Office
 ```
 
----
+## Local Setup
 
-# 🔑 Environment Variables
+### 1. Prerequisites
 
-Create a `.env` file.
+- Python 3.11 or later;
+- Java 17 for Spark;
+- a Gemini API key only if using AI chat or AI reports.
 
-```
-GEMINI_API_KEY=YOUR_API_KEY
+### 2. Create and Activate a Virtual Environment
 
-GEMINI_MODEL=gemini-2.5-flash
-```
-
----
-
-# ▶️ Running Backend
-
-```
-uvicorn backend.api:app --reload
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-Swagger Documentation
+If PowerShell blocks activation:
 
-```
-http://127.0.0.1:8000/docs
-```
-
----
-
-# ▶️ Running Frontend
-
-```
-streamlit run frontend/dashboard.py
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
 ```
 
----
+### 3. Configure Environment Variables
 
-# 📈 Future Roadmap
+Create `.env` in the repository root:
 
-The project is actively being enhanced with advanced analytics and AI capabilities.
+```env
+# Required for AI Strategy Studio and AI board reports
+GEMINI_API_KEY=replace_with_your_private_key
 
-### Predictive Analytics
+# Uses a current model alias rather than a retired fixed model
+GEMINI_MODEL=gemini-flash-latest
 
-- Sales Forecasting
-- Revenue Prediction
-- Demand Forecasting
-- Time Series Models
+# Optional data-source override
+DATASET_PATH=data/train.csv
 
----
+# Browser origins allowed to call FastAPI
+CORS_ORIGINS=http://127.0.0.1:8501,http://localhost:8501
+```
 
-### Machine Learning
+Never commit `.env` or paste keys into issues, chat, or pull requests.
 
-- Customer Segmentation
-- RFM Analysis
-- Recommendation Engine
-- Churn Prediction
-- Anomaly Detection
+### 4. Run the Application
 
----
+Start the API in one terminal:
 
-### AI Enhancements
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.api:app --host 127.0.0.1 --port 8000
+```
 
-- Conversational Business Copilot
-- Explainable AI
-- Root Cause Analysis
-- Automated Business Recommendations
-- Executive PowerPoint Generation
-- PDF Report Generation
+Start the organization workspace in another terminal:
 
----
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run frontend\app.py --server.port 8501
+```
 
-### Data Engineering
+Open:
 
-- PostgreSQL
-- Data Warehouse
-- ETL Pipelines
-- Automated Data Refresh
+- Workspace: http://127.0.0.1:8501
+- OpenAPI docs: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
 
----
+## Validation
 
-### Deployment
+Compile Python modules:
 
-- Docker
-- GitHub Actions
-- CI/CD
-- AWS / Azure Deployment
-- Authentication
-- Role Based Access
+```powershell
+.\.venv\Scripts\python.exe -m compileall -q backend frontend tests
+```
 
----
+The retrieval tests use pytest-style functions. Install pytest in a local
+development environment before running them:
 
-# 📌 Current Status
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pytest tests\test_retriever.py
+```
 
-### Completed
+Run the terminal analytics demonstration:
 
-- Backend Architecture
-- Analytics Engine
-- REST APIs
-- AI Module Architecture
-- Dashboard Foundation
-- Data Processing Pipeline
+```powershell
+.\.venv\Scripts\python.exe test.py
+```
 
-### In Progress
+## Security and Reliability Notes
 
-- Gemini Integration Finalization
-- Frontend AI Integration
-- Predictive Analytics
-- Production Deployment
+- Gemini keys live only in ignored `.env`.
+- FastAPI loads the CSV once at startup and exposes `/health` for operations.
+- CORS is configurable; it does not use wildcard origins with credentials.
+- Invalid year values return a client error rather than failing silently.
+- Gemini is initialized only when an AI operation is requested.
+- The RAG source list is returned to the UI, making AI factual context visible.
+- Spark output, virtual environments, and local secrets remain untracked.
 
----
+## Current Scope and Next Steps
 
-# 💡 Potential Use Cases
+InsightAI currently provides sales analytics, grounded AI, executive reporting,
+and batch Spark transformation. The following are natural production extensions:
 
-- Retail Sales Analytics
-- Business Intelligence
-- Executive Dashboards
-- Sales Monitoring
-- Revenue Analysis
-- AI Decision Support
-- Management Reporting
+- PostgreSQL/warehouse-backed storage instead of CSV startup loading;
+- scheduled or streaming Spark ingestion;
+- authentication, organization/tenant isolation, and role-based access;
+- persistent vector search for larger knowledge corpora;
+- experiment tracking and model monitoring for forecasting;
+- CI/CD, Docker images, observability, and cloud deployment;
+- expanded automated coverage for loader, analytics, API, and UI behavior.
 
----
-
-# 👩‍💻 Author
+## Author
 
 **Amisha Patel**
 
-Integrated M.Sc. Mathematics  
-National Institute of Technology Rourkela
-
-GitHub:
-https://github.com/amishapatel20
+Integrated M.Sc. Mathematics, National Institute of Technology Rourkela
+GitHub: https://github.com/amishapatel20
 
 ---
 
-# ⭐ Support
-
-If you found this project useful, consider giving it a ⭐ on GitHub.
+If InsightAI helps you explore the intersection of analytics, data engineering,
+and grounded AI, consider starring the repository.

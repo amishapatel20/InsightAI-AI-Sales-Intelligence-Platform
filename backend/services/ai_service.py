@@ -1,6 +1,7 @@
 from backend.ai_engine import AIEngine
 from backend.analytics import SalesAnalytics
 from backend.services.analytics_service import AnalyticsService
+from backend.rag.retriever import SalesKnowledgeBase
 
 
 class AIService:
@@ -105,6 +106,43 @@ class AIService:
             question=question,
             business_context=business_context,
         )
+
+    def ask_question_with_sources(
+        self,
+        question,
+        year="All",
+        region="All",
+        category="All",
+        segment="All",
+    ):
+        """Answer a question using retrieved business evidence and return citations."""
+        filtered_dataframe = self.analytics_service.get_dataframe(
+            year,
+            region,
+            category,
+            segment,
+        )
+        sources = SalesKnowledgeBase(filtered_dataframe).retrieve(question)
+        regional_attention_answer = self._regional_attention_answer(
+            question,
+            filtered_dataframe,
+        )
+        if regional_attention_answer is not None:
+            return regional_attention_answer, [
+                source.to_api_dict() for source in sources
+            ]
+
+        evidence = "\n".join(
+            f"[{source.source_id}] {source.content}" for source in sources
+        )
+        answer = self.ai_engine.answer_question(
+            question=question,
+            business_context=(
+                f"{self._build_business_context(year, region, category, segment)}\n\n"
+                f"Retrieved evidence:\n{evidence}"
+            ),
+        )
+        return answer, [source.to_api_dict() for source in sources]
 
     # =====================================================
     # EXECUTIVE REPORT
@@ -245,3 +283,44 @@ Top Products
 
 {top_products}
 """
+
+    @staticmethod
+    def _regional_attention_answer(question, dataframe):
+        """Return a factual priority when the question asks to compare regions."""
+        normalized_question = question.lower()
+        attention_terms = (
+            "attention",
+            "focus",
+            "lowest",
+            "weakest",
+            "underperform",
+            "priority",
+        )
+        if "region" not in normalized_question or not any(
+            term in normalized_question for term in attention_terms
+        ):
+            return None
+
+        regional_sales = dataframe.groupby("Region")["Sales"].sum().sort_values(
+            ascending=False
+        )
+        if len(regional_sales) < 2:
+            return None
+
+        lowest_region = regional_sales.index[-1]
+        lowest_sales = regional_sales.iloc[-1]
+        highest_region = regional_sales.index[0]
+        highest_sales = regional_sales.iloc[0]
+        total_sales = regional_sales.sum()
+        lowest_share = lowest_sales / total_sales * 100
+
+        return (
+            f"**{lowest_region} needs the most attention** based on regional sales. "
+            f"It generated ${lowest_sales:,.2f}, the lowest result across "
+            f"{len(regional_sales)} regions and {lowest_share:.1f}% of regional "
+            f"revenue. {highest_region} led with ${highest_sales:,.2f}, so the "
+            f"priority is to investigate coverage, demand, and product mix in "
+            f"{lowest_region}. This is a sales-based priority only; targets, "
+            f"profitability, and growth rates are not available in this dataset. "
+            "[region-comparison]"
+        )
